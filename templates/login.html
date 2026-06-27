@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1db954">
+    <link rel="manifest" href="/static/manifest.json">
+    <title>FreeMusic - 登录</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .login-bg {
+            position: fixed; inset: 0; overflow: hidden;
+            background: linear-gradient(135deg, #0d0d0d 0%, #1a1a2e 30%, #16213e 60%, #0f3460 100%);
+            z-index: 0;
+        }
+        .login-bg::before {
+            content: ""; position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 20% 50%, rgba(29,185,84,0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(29,185,84,0.06) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 80%, rgba(15,52,96,0.3) 0%, transparent 50%);
+        }
+        .login-notes { position: absolute; inset: 0; pointer-events: none; }
+        .login-note {
+            position: absolute; color: rgba(255,255,255,0.06);
+            font-size: 24px; animation: floatUp 8s linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.06; }
+            90% { opacity: 0.06; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+        .login-container {
+            position: relative; z-index: 1;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; padding: 20px;
+        }
+        .login-card {
+            background: rgba(26,26,26,0.85); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px; padding: 48px 40px; width: 420px; max-width: 100%;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.6);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            animation: cardIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes cardIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="login-bg">
+        <div class="login-notes" id="login-notes"></div>
+    </div>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-logo" style="margin-bottom:36px">
+                <div style="font-size:48px;margin-bottom:8px;animation:pulse 3s ease-in-out infinite">🎵</div>
+                <h1 style="font-size:28px;font-weight:800;color:#fff;margin:0;letter-spacing:-0.5px">FreeMusic</h1>
+                <p style="color:rgba(255,255,255,0.4);margin-top:8px;font-size:14px">发现你的音乐世界</p>
+            </div>
+
+            <div class="login-tabs" style="display:flex;gap:24px;margin-bottom:28px;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:12px">
+                <button class="login-tab active" data-tab="login" style="background:none;border:none;color:rgba(255,255,255,0.3);font-size:15px;padding:6px 0;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s">登录</button>
+                <button class="login-tab" data-tab="register" style="background:none;border:none;color:rgba(255,255,255,0.3);font-size:15px;padding:6px 0;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s">注册</button>
+            </div>
+
+            <form id="auth-form">
+                <div class="form-group" style="margin-bottom:16px">
+                    <label for="username" style="display:block;font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:6px">用户名</label>
+                    <input type="text" id="username" placeholder="请输入用户名" autocomplete="username" required
+                           style="width:100%;padding:14px 16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#fff;font-size:15px;outline:none;transition:all 0.2s">
+                </div>
+                <div class="form-group" style="margin-bottom:16px">
+                    <label for="password" style="display:block;font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:6px">密码</label>
+                    <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password" required
+                           style="width:100%;padding:14px 16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#fff;font-size:15px;outline:none;transition:all 0.2s">
+                </div>
+                <div class="form-group" id="confirm-group" style="display:none;margin-bottom:16px">
+                    <label for="confirm-password" style="display:block;font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:6px">确认密码</label>
+                    <input type="password" id="confirm-password" placeholder="再次输入密码" autocomplete="new-password"
+                           style="width:100%;padding:14px 16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#fff;font-size:15px;outline:none;transition:all 0.2s">
+                </div>
+                <button type="submit" id="submit-btn"
+                        style="width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;background:var(--accent);color:#fff;transition:all 0.2s;margin-top:8px">登录</button>
+                <div class="error-msg" id="error-msg" style="color:#e74c3c;font-size:13px;text-align:center;margin-top:16px;min-height:20px"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Floating music notes animation
+        (function() {
+            var notes = ["♪", "♫", "♬", "🎵", "🎶", "🎼"];
+            var container = document.getElementById("login-notes");
+            for (var i = 0; i < 15; i++) {
+                var note = document.createElement("span");
+                note.className = "login-note";
+                note.textContent = notes[Math.floor(Math.random() * notes.length)];
+                note.style.left = Math.random() * 100 + "%";
+                note.style.fontSize = (18 + Math.random() * 40) + "px";
+                note.style.animationDuration = (6 + Math.random() * 12) + "s";
+                note.style.animationDelay = Math.random() * 8 + "s";
+                container.appendChild(note);
+            }
+        })();
+
+        // Focus styles for inputs
+        var inputs = document.querySelectorAll("input");
+        inputs.forEach(function(inp) {
+            inp.addEventListener("focus", function() { this.style.borderColor = "#1db954"; this.style.boxShadow = "0 0 0 3px rgba(29,185,84,0.1)"; });
+            inp.addEventListener("blur", function() { this.style.borderColor = "rgba(255,255,255,0.08)"; this.style.boxShadow = "none"; });
+        });
+    </script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Test</title></head>
+<body>
+<h1>Test Page</h1>
+<div id="result">Waiting...</div>
+<script src="/static/js/minimal.js"></script>
+<script>
+document.getElementById("result").textContent = 
+    "__test_loaded: " + (typeof window.__test_loaded !== "undefined" ? "YES" : "NO");
+</script>
+</body>
+</html>
